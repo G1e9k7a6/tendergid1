@@ -1,0 +1,729 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ТендерГид — агрегатор закупок</title>
+<meta name="description" content="Поиск закупок по 44-ФЗ и 223-ФЗ: реестр, документы, площадки">
+<meta name="theme-color" content="#0f2a43">
+<style>
+:root{--ink:#17222e;--mut:#5b6b7a;--line:#dfe6ec;--bg:#f4f7fa;--card:#fff;--acc:#c2410c;--acc2:#0f5f8f;--ok:#1a7f4b;--warn:#b45309;--err:#b91c1c;}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"PT Sans",Arial,sans-serif;color:var(--ink);background:var(--bg);font-size:16px;line-height:1.5}
+a{color:var(--acc2)}
+.wrap{max-width:1100px;margin:0 auto;padding:0 16px}
+header.top{background:var(--ink);color:#fff;position:sticky;top:0;z-index:50;box-shadow:0 2px 8px rgba(0,0,0,.15)}
+.top-in{display:flex;align-items:center;gap:14px;padding:12px 0;flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:9px;font-weight:bold;font-size:19px;letter-spacing:.3px}
+.logo svg{width:30px;height:30px;flex:none}
+.mode-badge{font-size:12px;font-weight:bold;padding:3px 10px;border-radius:12px;letter-spacing:.5px}
+.mode-badge.demo{background:#3d5568;color:#cfe3f2}
+.mode-badge.live{background:#1a7f4b;color:#fff}
+.top-sp{flex:1}
+.favbtn{background:#23384c;border:1px solid #3d5568;color:#fff;border-radius:8px;padding:7px 13px;font-size:14px;cursor:pointer;transition:.15s}
+.favbtn:hover{background:#2e4a63}
+.gear{background:#23384c;border:1px solid #3d5568;color:#fff;border-radius:8px;padding:7px 12px;font-size:14px;cursor:pointer;transition:.15s}
+.gear:hover{background:#2e4a63}
+.hero{background:linear-gradient(135deg,#0f2a43 60%,#15486b);color:#fff;padding:38px 0 30px}
+.hero h1{font-size:clamp(24px,4vw,34px);margin-bottom:8px}
+.hero p{max-width:640px;color:#c9d9e6;font-size:17px}
+.searchrow{display:flex;gap:10px;margin-top:20px;flex-wrap:wrap}
+.searchrow input{flex:1;min-width:220px;padding:13px 16px;border:none;border-radius:9px;font-size:16px}
+.searchrow button{padding:13px 26px;border:none;border-radius:9px;background:var(--acc);color:#fff;font-size:16px;font-weight:bold;cursor:pointer;transition:.15s}
+.searchrow button:hover{background:#a83809}
+.searchrow .reset{background:#23384c;font-weight:normal}
+.searchrow .reset:hover{background:#2e4a63}
+.filters{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-top:-16px;position:relative;box-shadow:0 4px 14px rgba(15,42,67,.08)}
+.filters-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px}
+.filters-grid label{font-size:13px;color:var(--mut);display:block;margin-bottom:4px}
+.filters-grid select,.filters-grid input{width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:8px;font-size:14px;background:#fff}
+.pricepair{display:flex;gap:6px;align-items:center}
+.pricepair input{flex:1;min-width:0}
+.chk{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--ink);padding:8px 0 0;cursor:pointer;user-select:none}
+.chk input{width:17px;height:17px;accent-color:var(--acc)}
+.listbar{display:flex;align-items:center;gap:12px;margin:18px 0 10px;flex-wrap:wrap}
+.listbar .cnt{font-size:15px;color:var(--mut)}
+.perpage{margin-left:auto;display:flex;align-items:center;gap:8px;font-size:14px;color:var(--mut)}
+.perpage button{border:1px solid var(--line);background:#fff;border-radius:7px;padding:6px 11px;cursor:pointer;font-size:14px;transition:.15s}
+.perpage button:hover{border-color:var(--acc2)}
+.perpage button.on{background:var(--acc2);color:#fff;border-color:var(--acc2)}
+.tlist{display:flex;flex-direction:column;gap:12px;margin-bottom:18px}
+.tcard{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px;transition:.18s;cursor:pointer}
+.tcard:hover{border-color:#b8c8d6;box-shadow:0 3px 12px rgba(15,42,67,.09)}
+.tcard-top{display:flex;gap:10px;align-items:flex-start;flex-wrap:wrap}
+.tnum{font-size:13px;color:var(--mut);font-family:Consolas,monospace}
+.ttitle{font-size:17px;font-weight:bold;color:var(--acc2);margin:3px 0 8px}
+.tmeta{display:flex;gap:8px 18px;flex-wrap:wrap;font-size:13.5px;color:var(--mut)}
+.tmeta b{color:var(--ink)}
+.tag{display:inline-block;padding:2px 9px;border-radius:10px;font-size:12px;font-weight:bold}
+.tag.l44{background:#e3f0e9;color:#1a7f4b}
+.tag.l223{background:#e7edf7;color:#0f5f8f}
+.tag.com{background:#f3ede4;color:#8a5a12}
+.tag.small{background:#f3e8fb;color:#7c3aed}
+.tag.dead{background:#fbeaea;color:#b91c1c}
+.tprice{margin-left:auto;text-align:right}
+.tprice .v{font-size:19px;font-weight:bold;color:var(--ink)}
+.tprice .c{font-size:12px;color:var(--mut)}
+.tcard-actions{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.abtn{border:1px solid var(--line);background:#fff;border-radius:8px;padding:7px 13px;font-size:13.5px;cursor:pointer;transition:.15s;text-decoration:none;display:inline-block;color:var(--ink)}
+.abtn:hover{border-color:var(--acc);color:var(--acc)}
+.abtn.favon{background:#fdf1e7;border-color:var(--acc);color:var(--acc)}
+.abtn.primary{background:var(--acc2);color:#fff;border-color:var(--acc2)}
+.abtn.primary:hover{background:#0c4d75;color:#fff}
+.tcard.det{background:#f8fbfd}
+.tdet{margin-top:12px;border-top:1px dashed var(--line);padding-top:10px;font-size:14px}
+.tdet table{border-collapse:collapse;font-size:13.5px}
+.tdet td{padding:3px 14px 3px 0;vertical-align:top}
+.tdet td:first-child{color:var(--mut);white-space:nowrap}
+.pline{display:flex;justify-content:space-between;align-items:center;margin:22px 0;gap:10px;flex-wrap:wrap}
+.pager{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.pager button{border:1px solid var(--line);background:#fff;border-radius:7px;min-width:36px;padding:7px 10px;cursor:pointer;font-size:14px;transition:.15s}
+.pager button:hover:not(:disabled){border-color:var(--acc2);color:var(--acc2)}
+.pager button.on{background:var(--acc2);color:#fff;border-color:var(--acc2)}
+.pager button:disabled{opacity:.4;cursor:default}
+.pinfo{font-size:14px;color:var(--mut)}
+section.sec{padding:34px 0}
+section.sec h2{font-size:24px;margin-bottom:14px}
+.feat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+.feat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px}
+.feat svg{width:34px;height:34px;margin-bottom:10px}
+.feat h3{font-size:16.5px;margin-bottom:6px}
+.feat p{font-size:14px;color:var(--mut)}
+.plat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}
+.plat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:15px 17px}
+.plat h3{font-size:16px;margin-bottom:5px}
+.plat p{font-size:13.5px;color:var(--mut);margin-bottom:8px}
+.plat a{font-size:14px;text-decoration:none}
+.plat a:hover{text-decoration:underline}
+.sub{background:var(--ink);color:#fff;border-radius:14px;padding:26px;margin:10px 0 30px}
+.sub h2{font-size:22px;margin-bottom:8px}
+.sub p{color:#c9d9e6;font-size:15px;margin-bottom:14px}
+.sub form{display:flex;gap:10px;flex-wrap:wrap;max-width:520px}
+.sub input{flex:1;min-width:200px;padding:11px 14px;border:none;border-radius:8px;font-size:15px}
+.sub button{padding:11px 22px;border:none;border-radius:8px;background:var(--acc);color:#fff;font-weight:bold;cursor:pointer}
+.sub .msg{margin-top:10px;font-size:14px;min-height:20px}
+.sub .msg.ok{color:#7ee2a8}.sub .msg.err{color:#ffb4a8}
+footer{background:var(--ink);color:#9fb3c4;padding:22px 0;font-size:13.5px}
+footer .wrap{display:flex;gap:20px;flex-wrap:wrap;justify-content:space-between}
+.demo-note{background:#fff7ed;border:1px solid #f5d9b8;color:#7c4a12;border-radius:10px;padding:10px 14px;font-size:13.5px;margin:14px 0}
+/* Окно документов */
+.doc-overlay{position:fixed;inset:0;background:rgba(15,26,38,.55);z-index:100;display:flex;align-items:center;justify-content:center;padding:16px}
+.doc-modal{background:#fff;border-radius:14px;width:min(1100px,100%);max-height:92vh;display:flex;flex-direction:column;box-shadow:0 18px 50px rgba(0,0,0,.3)}
+.doc-head{padding:14px 18px;border-bottom:1px solid var(--line);display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.doc-head .ttl{font-weight:bold;font-size:16px;flex:1;min-width:200px}
+.doc-body{display:flex;flex:1;min-height:0}
+.doc-nav{width:230px;flex:none;border-right:1px solid var(--line);padding:14px 10px;overflow:auto}
+.doc-nav button{display:block;width:100%;text-align:left;padding:9px 11px;border:none;background:none;border-radius:8px;font-size:14.5px;cursor:pointer;color:var(--ink);transition:.13s}
+.doc-nav button:hover{background:#eef4f9}
+.doc-nav button.on{background:#e7f1f9;color:var(--acc2);font-weight:bold}
+.doc-view{flex:1;overflow:auto;padding:22px 26px}
+.doc-view h2{font-size:20px;margin-bottom:4px}
+.doc-view .subt{color:var(--mut);font-size:13.5px;margin-bottom:16px}
+.doc-view h3{font-size:16px;margin:18px 0 8px;padding-top:12px;border-top:1px solid var(--line)}
+.doc-view table{border-collapse:collapse;width:100%;font-size:14px;margin:8px 0}
+.doc-view th{background:#eef4f9;text-align:left}
+.doc-view th,.doc-view td{border:1px solid var(--line);padding:7px 10px}
+.doc-view ul{margin:6px 0 10px 20px}
+.doc-view li{margin-bottom:4px}
+.doc-note{background:#eef7f1;border-left:3px solid var(--ok);padding:10px 14px;border-radius:0 8px 8px 0;font-size:13.5px;margin:12px 0}
+mark{background:#ffe58f;padding:0 2px;border-radius:2px}
+mark.cur{background:#fbbf24}
+.srchrow{display:flex;gap:8px;align-items:center;margin-bottom:12px;flex-wrap:wrap}
+.srchrow input{flex:1;min-width:160px;padding:8px 12px;border:1px solid var(--line);border-radius:8px;font-size:14px}
+.srchrow button{border:1px solid var(--line);background:#fff;border-radius:7px;padding:7px 11px;cursor:pointer;font-size:14px}
+.srchrow .n{font-size:13.5px;color:var(--mut);white-space:nowrap}
+/* Панель настроек */
+.set-overlay{position:fixed;inset:0;background:rgba(15,26,38,.55);z-index:110;display:flex;align-items:center;justify-content:center;padding:16px}
+.set-modal{background:#fff;border-radius:14px;width:min(520px,100%);max-height:90vh;overflow:auto;padding:22px 24px;box-shadow:0 18px 50px rgba(0,0,0,.3)}
+.set-modal h2{font-size:20px;margin-bottom:4px}
+.set-modal .subt{color:var(--mut);font-size:13.5px;margin-bottom:16px}
+.set-sec{border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:12px}
+.set-sec h3{font-size:15.5px;margin-bottom:8px}
+.radio{display:flex;align-items:flex-start;gap:9px;padding:7px 0;cursor:pointer}
+.radio input{margin-top:4px;accent-color:var(--acc2)}
+.radio b{font-size:14.5px;display:block}
+.radio span{font-size:13px;color:var(--mut)}
+.set-sec input[type=password],.set-sec input[type=text]{width:100%;padding:9px 11px;border:1px solid var(--line);border-radius:8px;font-size:14px;font-family:Consolas,monospace}
+.set-sec .hint{font-size:12.5px;color:var(--mut);margin-top:6px}
+.set-actions{display:flex;gap:10px;margin-top:6px;flex-wrap:wrap}
+.btn{border:none;border-radius:8px;padding:10px 18px;font-size:14.5px;cursor:pointer;transition:.15s}
+.btn.acc{background:var(--acc);color:#fff}.btn.acc:hover{background:#a83809}
+.btn.sec{background:#fff;border:1px solid var(--line);color:var(--ink)}.btn.sec:hover{border-color:var(--acc2)}
+.status{font-size:13.5px;margin-top:10px;padding:9px 12px;border-radius:8px;display:none}
+.status.ok{display:block;background:#e6f4ec;color:var(--ok)}
+.status.err{display:block;background:#fdecec;color:var(--err)}
+.status.info{display:block;background:#e7f1f9;color:var(--acc2)}
+/* API-строка в шапке реестра */
+.api-bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:#eef4f9;border:1px solid #cfe0ee;border-radius:10px;padding:10px 14px;margin:16px 0 4px;font-size:14px}
+.api-bar input{padding:7px 10px;border:1px solid var(--line);border-radius:7px;font-size:13.5px;font-family:Consolas,monospace;min-width:220px}
+.api-bar button{border:1px solid var(--acc2);background:var(--acc2);color:#fff;border-radius:7px;padding:7px 14px;font-size:13.5px;cursor:pointer}
+.api-bar button:hover{background:#0c4d75}
+.api-bar a{font-size:13px}
+.reveal{opacity:0;transform:translateY(14px);transition:opacity .5s,transform .5s}
+.reveal.vis{opacity:1;transform:none}
+@media(max-width:760px){
+ .doc-nav{width:100%;border-right:none;border-bottom:1px solid var(--line);display:flex;gap:6px;overflow-x:auto;padding:8px}
+ .doc-nav button{white-space:nowrap;width:auto}
+ .doc-body{flex-direction:column}
+ .tprice{margin-left:0;text-align:left}
+}
+@media print{header.top,.filters,.listbar,.pager,.tcard-actions,.doc-head,.srchrow,section.sec,footer,.sub,.hero .searchrow{display:none!important}
+ .tcard,.doc-modal{border:none;box-shadow:none}
+ .doc-view{overflow:visible;max-height:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+
+<header class="top"><div class="wrap top-in">
+ <div class="logo"><svg viewBox="0 0 32 32" fill="none"><rect x="3" y="3" width="26" height="26" rx="6" fill="#c2410c"/><path d="M9 17l4.5 4.5L23 12" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>ТендерГид</div>
+ <span class="mode-badge demo" id="modeBadge">ДЕМО-ДАННЫЕ</span>
+ <span class="top-sp"></span>
+ <button class="favbtn" id="favBtn"><span id="favLbl">Избранное</span> (<span id="favCnt">0</span>)</button>
+ <button class="gear" id="gearBtn" title="Настройки источника данных">⚙ Источник данных</button>
+</div></header>
+
+<div class="hero"><div class="wrap">
+ <h1>ТендерГид — закупки в одном окне</h1>
+ <p>Реестр закупок по 44-ФЗ и 223-ФЗ: фильтры, малые закупки, документация и переход на площадки.</p>
+ <div class="searchrow">
+  <input id="q" type="search" placeholder="Поиск: предмет, заказчик, регион, номер, площадка…" aria-label="Поиск закупок">
+  <button id="goBtn">Найти</button>
+  <button class="reset" id="resetBtn">Сбросить</button>
+ </div>
+</div></div>
+
+<div class="wrap">
+<div class="filters">
+ <div class="filters-grid">
+  <div><label for="fLaw">Закон</label><select id="fLaw"><option value="">Все</option><option value="44">44-ФЗ</option><option value="223">223-ФЗ</option><option value="com">Коммерческие</option></select></div>
+  <div><label for="fType">Способ закупки</label><select id="fType"><option value="">Все</option><option>Электронный аукцион</option><option>Запрос котировок</option><option>Запрос предложений</option><option>Закупка у единственного поставщика</option><option>Конкурс</option></select></div>
+  <div><label for="fRegion">Регион</label><select id="fRegion"></select></div>
+  <div><label for="fPlat">Площадка</label><select id="fPlat"></select></div>
+  <div><label>Цена, ₽</label><div class="pricepair"><input id="pmin" type="number" min="0" placeholder="от"><input id="pmax" type="number" min="0" placeholder="до"></div></div>
+  <div><label class="chk"><input type="checkbox" id="fSmall"> Только малые закупки (до 600 000 ₽)</label></div>
+ </div>
+</div>
+
+<div class="api-bar" id="apiBar">
+ <b>Живые данные:</b>
+ <input type="password" id="apiKey" placeholder="Ключ ТендерФид (tf_live_…)" autocomplete="off">
+ <button id="apiSave">Подключить</button>
+ <a href="https://tenderfeed.ru/api-eis" target="_blank" rel="noopener">Где взять ключ ↗</a>
+ <span id="apiStat" style="font-size:13px;color:var(--mut)"></span>
+</div>
+
+<div class="listbar">
+ <span class="cnt" id="cnt"></span>
+ <span class="perpage">Показывать по:
+  <button data-pp="15" class="on">15</button><button data-pp="25">25</button><button data-pp="50">50</button>
+ </span>
+</div>
+
+<div class="tlist" id="tlist"></div>
+<div class="pline">
+ <div class="pager" id="pager"></div>
+ <div class="pinfo" id="pinfo"></div>
+</div>
+
+<div class="demo-note" id="demoNote">Сейчас показаны <b>демонстрационные записи</b> — придуманные для проверки интерфейса закупки, их нет в ЕИС. Чтобы видеть настоящие закупки, подключите живой источник: кнопка «⚙ Источник данных» в шапке, ключ ТендерФид, а сайт разместите по HTTPS (инструкция — в файле-руководстве).</div>
+</div>
+
+<section class="sec"><div class="wrap">
+ <h2>Возможности</h2>
+ <div class="feat-grid">
+  <div class="feat reveal"><svg viewBox="0 0 34 34" fill="none"><circle cx="14" cy="14" r="9" stroke="#0f5f8f" stroke-width="2.5"/><path d="M21 21l8 8" stroke="#c2410c" stroke-width="3" stroke-linecap="round"/></svg><h3>Поиск по всему</h3><p>Предмет, заказчик, регион, номер и даже название площадки — одна строка находит всё.</p></div>
+  <div class="feat reveal"><svg viewBox="0 0 34 34" fill="none"><path d="M6 8h22M6 17h16M6 26h10" stroke="#0f5f8f" stroke-width="2.5" stroke-linecap="round"/></svg><h3>Фильтры и сортировка</h3><p>Закон, способ, регион, площадка, диапазон цены и граница малых закупок до 600 000 ₽.</p></div>
+  <div class="feat reveal"><svg viewBox="0 0 34 34" fill="none"><rect x="5" y="4" width="20" height="26" rx="3" stroke="#0f5f8f" stroke-width="2.5"/><path d="M10 12h10M10 17h10M10 22h6" stroke="#c2410c" stroke-width="2.5" stroke-linecap="round"/></svg><h3>Документация</h3><p>Извещение, проект контракта, техзадание и порядок заявок — читать на сайте или отдельным окном, с печатью.</p></div>
+  <div class="feat reveal"><svg viewBox="0 0 34 34" fill="none"><path d="M17 5l4.2 8.6 9.5 1.4-6.9 6.7 1.6 9.4L17 26.7l-8.4 4.4 1.6-9.4-6.9-6.7 9.5-1.4z" stroke="#c2410c" stroke-width="2.3" stroke-linejoin="round"/></svg><h3>Избранное</h3><p>Отмечайте закупки звёздочкой — список хранится в браузере и не теряется.</p></div>
+  <div class="feat reveal"><svg viewBox="0 0 34 34" fill="none"><rect x="4" y="9" width="26" height="18" rx="3" stroke="#0f5f8f" stroke-width="2.5"/><path d="M11 5l6 4-6 4" stroke="#c2410c" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg><h3>Живой источник</h3><p>Переключатель «Демо / Живые данные»: настоящие закупки ЕИС по API ТендерФид — с ключом за минуту.</p></div>
+  <div class="feat reveal"><svg viewBox="0 0 34 34" fill="none"><rect x="8" y="3" width="18" height="28" rx="3" stroke="#0f5f8f" stroke-width="2.5"/><circle cx="17" cy="26" r="1.6" fill="#c2410c"/></svg><h3>Как приложение</h3><p>На телефоне: «Добавить на главный экран» — и ТендерГид открывается на весь экран без адресной строки.</p></div>
+ </div>
+</div></section>
+
+<section class="sec" style="padding-top:6px"><div class="wrap">
+ <h2>Тендерные площадки в поиске</h2>
+ <p style="color:var(--mut);margin-bottom:16px">Поиск по названию площадки работает прямо в строке реестра. Кнопка на карточке ведёт на поиск этой площадки с номером тендера.</p>
+ <div class="plat-grid" id="platGrid"></div>
+</div></section>
+
+<section class="sec" style="padding-top:6px"><div class="wrap"><div class="sub">
+ <h2>Подписка на уведомления</h2>
+ <p>Оставьте адрес — и получите письмо, когда по вашему профилю появится новая закупка. Демо-режим: письмо имитируется на странице.</p>
+ <form id="subForm"><input type="email" id="subEmail" placeholder="e-mail" required><button type="submit">Подписаться</button></form>
+ <div class="msg" id="subMsg"></div>
+</div></div></section>
+
+<footer><div class="wrap">
+ <div>ТендерГид · агрегатор закупок. Данные: ЕИС zakupki.gov.ru и электронные площадки (в живом режиме).</div>
+ <div>Контакты: <span>[почта]</span> · <span>[телефон]</span></div>
+</div></footer>
+
+<div class="doc-overlay" id="docOv" style="display:none">
+ <div class="doc-modal">
+  <div class="doc-head">
+   <span class="ttl" id="docTtl">Документация</span>
+   <a class="abtn primary" id="docLink" href="#" target="_blank" rel="noopener">На площадке ↗</a>
+   <button class="abtn" onclick="window.print()">Печать</button>
+   <button class="abtn" id="docBack">← Вернуться к реестру</button>
+   <button class="abtn" id="docClose">✕ Закрыть окно</button>
+  </div>
+  <div class="doc-body">
+   <div class="doc-nav" id="docNav"></div>
+   <div style="flex:1;min-width:0;display:flex;flex-direction:column">
+    <div class="srchrow" style="padding:10px 14px 0"><input id="srch" type="search" placeholder="Поиск по документу…"><button class="abtn" id="hlPrev">↑</button><button class="abtn" id="hlNext">↓</button><span class="n" id="hlInfo"></span></div>
+    <div class="doc-view" id="docView"></div>
+   </div>
+  </div>
+ </div>
+</div>
+
+<div class="set-overlay" id="setOv" style="display:none">
+ <div class="set-modal">
+  <h2>Источник данных</h2>
+  <div class="subt">Выберите, откуда берётся реестр закупок.</div>
+  <div class="set-sec">
+   <label class="radio"><input type="radio" name="src" value="demo"><span><b>Демо-данные</b><span>15 условных закупок для проверки интерфейса. Не требуют интернета и ключа.</span></span></label>
+   <label class="radio"><input type="radio" name="src" value="live"><span><b>Живые данные — API ТендерФид</b><span>Настоящие закупки ЕИС (44-ФЗ, 223-ФЗ, 615-ПП) по REST-API. Нужен ключ вида tf_live_… — тариф «Старт» бесплатный, 100 запросов в месяц.</span></span></label>
+  </div>
+  <div class="set-sec">
+   <h3>Ключ ТендерФид</h3>
+   <input type="password" id="setKey" placeholder="tf_live_…" autocomplete="off">
+   <div class="hint">Ключ хранится только в вашем браузере. Получить: <a href="https://tenderfeed.ru/api-eis" target="_blank" rel="noopener">tenderfeed.ru</a> · документация: <a href="https://tenderfeed.ru/docs" target="_blank" rel="noopener">tenderfeed.ru/docs</a></div>
+  </div>
+  <div class="status" id="setStatus"></div>
+  <div class="set-actions">
+   <button class="btn acc" id="setApply">Применить</button>
+   <button class="btn sec" id="setClose">Отмена</button>
+  </div>
+ </div>
+</div>
+
+<script>
+"use strict";
+/* ---------- Данные: площадки ---------- */
+const PLATFORMS = [
+ {n:"ЕИС (zakupki.gov.ru)", law:"44 / 223", url:"https://zakupki.gov.ru", desc:"Единая информационная система: извещения, документы и итоги всех закупок. Источник живых данных.", pat:"https://zakupki.gov.ru/epz/order/extendedsearch/results.html?searchString={q}"},
+ {n:"Росэлторг", law:"44 / 223", url:"https://www.roseltorg.ru", desc:"Крупнейшая федеральная площадка по госзакупкам и торговом имуществом.", pat:"https://www.roseltorg.ru/search?query={q}"},
+ {n:"Сбербанк-АСТ", law:"44 / 223", url:"https://www.sberbank-ast.ru", desc:"ЭТП корпорации Сбербанк: аукционы по 44-ФЗ и закупки крупнейших заказчиков.", pat:"https://www.sberbank-ast.ru/search.aspx?searchString={q}"},
+ {n:"РТС-тендер", law:"44 / 223", url:"https://www.rts-tender.ru", desc:"Площадка группы РТС: торговые процедуры и корпоративные закупки.", pat:"https://www.rts-tender.ru/search?query={q}"},
+ {n:"НЭП «Фабрикант»", law:"44 / 223", url:"https://ntp.fabrikant.ru", desc:"Национальная электронная площадка; с 2025 года секция 44-ФЗ работает под брендом «Фабрикант».", pat:"https://ntp.fabrikant.ru/search?query={q}"},
+ {n:"ТЭК-Торг", law:"44 / 223", url:"https://tektorg.ru", desc:"ЭТП «ТЭК-Торг»: закупки топливно-энергетических компаний и госсектор.", pat:"https://tektorg.ru/search?q={q}"},
+ {n:"ЭТП ГПБ", law:"223", url:"https://etpgpb.ru", desc:"Электронная торговая площадка Газпромбанка: корпоративные закупки.", pat:"https://etpgpb.ru/search?q={q}"},
+ {n:"ЗаказРФ", law:"44 / 223", url:"https://zakazrf.ru", desc:"Площадка для малых закупок и заказа отдельных видов товаров и услуг.", pat:"https://zakazrf.ru/search?q={q}"},
+ {n:"МЭТС", law:"44", url:"https://etp-ets.ru", desc:"Межрегиональная электронная торговая система: закупки ЖКХ, строительства и малого бизнеса.", pat:"https://etp-ets.ru/search?q={q}"},
+ {n:"B2B-Center", law:"223 / коммерческие", url:"https://www.b2b-center.ru", desc:"Площадка корпоративных закупок: промышленность, металлургия, энергетика.", pat:"https://www.b2b-center.ru/search?q={q}"}
+];
+function platUrl(name, num){
+  const p = PLATFORMS.find(x=>num && x.n===name) || PLATFORMS.find(x=>name && x.n.toLowerCase().includes(name.toLowerCase()));
+  if(!p) return "https://zakupki.gov.ru/epz/order/extendedsearch/results.html?searchString=" + encodeURIComponent(num||"");
+  return p.pat.replace("{q}", encodeURIComponent(num||""));
+}
+/* ---------- Демо-реестр ---------- */
+const DEMO = [
+ {num:"0326300000125000001",title:"Поставка канцелярских товаров для администрации села Урожайное",cust:"Администрация Урожайненского сельсовета",region:"Ставропольский край",law:"44",type:"Запрос котировок",price:96500,dead:"2026-01-19",plat:"ЗаказРФ",okpd:"47.78",ens:"5 000 ₽"},
+ {num:"0326300000125000002",title:"Услуги по техническому обслуживанию и ремонту МФУ",cust:"Управление образования Изобильненского ГО",region:"Ставропольский край",law:"44",type:"Электронный аукцион",price:184000,dead:"2026-01-24",plat:"МЭТС",okpd:"33.21",ens:"9 200 ₽"},
+ {num:"0173100000125000117",title:"Поставка офисной мебели и кресел руководителя",cust:"Минэкономразвития Ставропольского края",region:"Ставропольский край",law:"44",type:"Электронный аукцион",price:1240000,dead:"2026-02-02",plat:"Росэлторг",okpd:"31.01",ens:"62 000 ₽"},
+ {num:"0173300000125000008",title:"Капитальный ремонт спортивного зала школы № 3",cust:"Администрация города Будённовска",region:"Ставропольский край",law:"44",type:"Электронный аукцион",price:8900000,dead:"2026-02-10",plat:"Сбербанк-АСТ",okpd:"41.20",ens:"445 000 ₽"},
+ {num:"0173200000125000031",title:"Поставка МФУ для школ и детских садов (37 устройств)",cust:"Министерство образования Ставропольского края",region:"Ставропольский край",law:"44",type:"Электронный аукцион",price:3670000,dead:"2026-01-30",plat:"РТС-тендер",okpd:"26.20",ens:"183 500 ₽"},
+ {num:"0472200000125000044",title:"Комплексная поставка серверного оборудования и СХД",cust:"ФГБУ «Южный научный центр»",region:"Ростовская область",law:"44",type:"Конкурс",price:14500000,dead:"2026-02-20",plat:"ТЭК-Торг",okpd:"26.20",ens:"725 000 ₽"},
+ {num:"0362300000125000012",title:"Поставка расходных материалов для полиграфии",cust:"ГУП «Кубань-печать»",region:"Краснодарский край",law:"223",type:"Запрос предложений",price:530000,dead:"2026-01-27",plat:"ЭТП ГПБ",okpd:"17.12",ens:"26 500 ₽"},
+ {num:"0472200000125000055",title:"Устройство систем видеонаблюдения в муниципальных учреждениях",cust:"МКУ «Хозяйственное управление» г. Мурманска",region:"Мурманская область",law:"44",type:"Электронный аукцион",price:2340000,dead:"2026-02-05",plat:"Росэлторг",okpd:"26.70",ens:"117 000 ₽"},
+ {num:"0326300000125000019",title:"Заправка и ремонт картриджей для печатной техники",cust:"ГКУ «Центр занятости населения» г. Невинномысска",region:"Ставропольский край",law:"44",type:"Запрос котировок",price:78000,dead:"2026-01-21",plat:"ЗаказРФ",okpd:"33.21",ens:"3 900 ₽"},
+ {num:"0177200000125000060",title:"Закупка специализированной техники для дорожно-ремонтных работ",cust:"МУ «Дорожное хозяйство» г. Нижневартовска",region:"ХМАО — Югра",law:"44",type:"Конкурс",price:27600000,dead:"2026-03-01",plat:"Сбербанк-АСТ",okpd:"28.29",ens:"1 380 000 ₽"},
+ {num:"0165300000125000071",title:"Услуги по уборке административных зданий",cust:"АНО «Татарский деловой центр»",region:"Республика Татарстан",law:"223",type:"Электронный аукцион",price:940000,dead:"2026-02-08",plat:"B2B-Center",okpd:"81.21",ens:"47 000 ₽"},
+ {num:"0352200000125000066",title:"Поставка запасных частей для автопарка предприятия",cust:"АО «Тепловые сети»",region:"Воронежская область",law:"223",type:"Запрос котировок",price:348000,dead:"2026-01-23",plat:"ТЭК-Торг",okpd:"28.99",ens:"17 400 ₽"},
+ {num:"0772200000125000077",title:"Поставка компьютеров и мониторов для рабочих мест",cust:"АО «Корпоративные системы»",region:"Москва",law:"223",type:"Электронный аукцион",price:1950000,dead:"2026-02-14",plat:"B2B-Center",okpd:"26.20",ens:"97 500 ₽"},
+ {num:"0326300000125000083",title:"Поставка бумаги для офисной техники (мониторинг цен)",cust:"Министерство дорожного хозяйства Ставропольского края",region:"Ставропольский край",law:"44",type:"Электронный аукцион",price:412000,dead:"2026-01-28",plat:"МЭТС",okpd:"17.12",ens:"20 600 ₽"},
+ {num:"0526300000125000090",title:"Ремонт и калибровка измерительного оборудования",cust:"ФБУ «ЦС Ставропольского края»",region:"Ставропольский край",law:"44",type:"Запрос предложений",price:580000,dead:"2026-02-01",plat:"РТС-тендер",okpd:"33.13",ens:"29 000 ₽"}
+];
+DEMO.forEach((t,i)=>{t.days=12+i; t.eis="";});
+
+/* ---------- Утилиты ---------- */
+const $=s=>document.querySelector(s), $$=s=>Array.from(document.querySelectorAll(s));
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
+const fmt=n=>n?Number(n).toLocaleString("ru-RU")+" \u20BD":"\u2014";
+const fd=d=>d?d.split("-").reverse().join("."):"\u2014";
+const SMALL=600000;
+
+const S={q:"",law:"",type:"",region:"",plat:"",pmin:"",pmax:"",small:false,sort:"date",
+ page:1,perPage:15,fav:new Set(JSON.parse(localStorage.getItem("tg_fav")||"[]")),
+ mode:localStorage.getItem("tg_mode")||"demo",
+ key:localStorage.getItem("tg_key")||"",
+ live:{items:[],total:0,loading:false,error:""}};
+const API="https://api.tenderfeed.ru:8443/v1";
+
+/* ---------- Заполнение селектов ---------- */
+function fillSelects(){
+  const regions=new Set(DEMO.map(t=>t.region));
+  const fr=$("#fRegion"); fr.innerHTML="";
+  ["Все регионы"].forEach(v=>fr.append(new Option(v,"")));
+  ["Ставропольский край","Ростовская область","Краснодарский край","Республика Татарстан","Мурманская область","ХМАО — Югра","Воронежская область","Москва"].forEach(r=>fr.append(new Option(r,r)));
+  regions.forEach(r=>{if(!Array.from(fr.options).some(o=>o.value===r)) fr.append(new Option(r,r));});
+  const fp=$("#fPlat"); fp.innerHTML="";
+  fp.append(new Option("Все площадки",""));
+  PLATFORMS.forEach(p=>fp.append(new Option(p.n,p.n)));
+}
+function fillPlatGrid(){
+  $("#platGrid").innerHTML=PLATFORMS.map(p=>
+   '<div class="plat"><h3>'+esc(p.n)+'</h3><div style="font-size:12.5px;color:var(--mut);margin-bottom:4px">'+esc(p.law)+'</div><p>'+esc(p.desc)+'</p><a href="'+p.url+'" target="_blank" rel="noopener">'+esc(p.url.replace(/^https?:\/\//,""))+' \u2197</a></div>').join("");
+}
+
+/* ---------- Фильтрация (демо) ---------- */
+function filtered(){
+  const q=S.q.trim().toLowerCase();
+  let arr=DEMO.filter(t=>{
+    if(q && !(t.title.toLowerCase().includes(q)||t.cust.toLowerCase().includes(q)||t.region.toLowerCase().includes(q)||t.num.includes(q)||(t.plat||"").toLowerCase().includes(q))) return false;
+    if(S.law==="com"&&t.law!=="com")return false;
+    if(S.law&&S.law!=="com"&&t.law!==S.law)return false;
+    if(S.type&&t.type!==S.type)return false;
+    if(S.region&&t.region!==S.region)return false;
+    if(S.plat&&t.plat!==S.plat)return false;
+    if(S.pmin&&t.price<Number(S.pmin))return false;
+    if(S.pmax&&t.price>Number(S.pmax))return false;
+    if(S.small&&t.price>SMALL)return false;
+    if(S.favOnly&&!S.fav.has(t.num))return false;
+    return true;
+  });
+  if(S.sort==="date")arr.sort((a,b)=>(a.dead||"").localeCompare(b.dead||""));
+  if(S.sort==="price-asc")arr.sort((a,b)=>a.price-b.price);
+  if(S.sort==="price-desc")arr.sort((a,b)=>b.price-a.price);
+  if(S.sort==="num")arr.sort((a,b)=>a.num.localeCompare(b.num));
+  return arr;
+}
+function liveFiltered(){
+  const q=S.q.trim().toLowerCase();
+  return S.live.items.filter(t=>{
+    if(q&&!(t.title.toLowerCase().includes(q)||t.cust.toLowerCase().includes(q)||t.region.toLowerCase().includes(q)||t.num.includes(q)||(t.plat||"").toLowerCase().includes(q)))return false;
+    if(S.law&&S.law!=="com"&&t.law!==S.law)return false;
+    if(S.law==="com")return false;
+    if(S.type&&t.type!==S.type)return false;
+    if(S.region&&t.region&&t.region.toLowerCase().indexOf(S.region.toLowerCase())<0)return false;
+    if(S.plat&&t.plat&&t.plat.toLowerCase().indexOf(S.plat.toLowerCase())<0)return false;
+    if(S.pmin&&t.price&&t.price<Number(S.pmin))return false;
+    if(S.pmax&&t.price&&t.price>Number(S.pmax))return false;
+    if(S.small&&(!t.price||t.price>SMALL))return false;
+    if(S.favOnly&&!S.fav.has(t.num))return false;
+    return true;
+  });
+}
+
+/* ---------- Живой API ---------- */
+function mapLive(t){
+  const nmc=t.nmc||t.max_price||t.price||0;
+  const eis=t.link||t.url||t.eis_url||t.publication_url||"";
+  return {num:String(t.purchase_number||t.reg_number||""),title:t.subject||t.name||t.obj||("Закупка №"+(t.purchase_number||"")),
+    cust:(t.customer&&t.customer.name)||t.customer_name||"",inn:(t.customer&&t.customer.inn)||"",
+    region:t.region||t.customer_region||"",law:String(t.law||"44"),type:t.procurement_type||t.type||"",
+    price:nmc,dead:(t.deadline||t.end_date||"").slice(0,10),plat:t.platform||t.etp||"",okpd:t.okpd2||t.okpd||"",
+    ens:"",eis:eis,small:nmc>0&&nmc<=SMALL,live:true};
+}
+async function apiSearch(){
+  const stat=$("#apiStat");
+  if(!S.key){S.live.error="Ключ не задан. Вставьте ключ вида tf_live_…";$("#setStatus").className="status err";$("#setStatus").textContent="Ошибка: "+S.live.error;S.live.loading=false;render();return;}
+  S.live.loading=true;S.live.error="";stat.textContent="Запрос к API…";render();
+  const p=new URLSearchParams();
+  if(S.q.trim())p.set("q",S.q.trim());
+  if(S.law&&S.law!=="com")p.set("law",S.law);
+  if(S.region&&S.mode==="live")p.set("region",S.region);
+  if(S.pmin)p.set("nmc_from",S.pmin);
+  if(S.pmax&&!S.small)p.set("nmc_to",S.pmax);
+  if(S.small)p.set("nmc_to",SMALL);
+  p.set("limit",Math.min(S.perPage,50));p.set("offset",(S.page-1)*S.perPage);
+  try{
+    const r=await fetch(API+"/purchases?"+p.toString(),{headers:{Authorization:"Bearer "+S.key}});
+    if(r.status===401)throw new Error("Ключ отклонён (401). Проверьте, что он начинается с tf_live_");
+    if(r.status===429)throw new Error("Лимит тарифа исчерпан (429). Free-план: 100 запросов в месяц.");
+    if(!r.ok)throw new Error("Сервер ответил "+r.status);
+    const d=await r.json();
+    S.live.items=(d.items||[]).map(mapLive);
+    S.live.total=d.total||S.live.items.length;
+    stat.textContent="Подключено: "+S.live.total+" закупок по фильтру";
+    $("#setStatus").className="status ok";$("#setStatus").textContent="Подключено. Найдено закупок: "+S.live.total;
+  }catch(e){
+    S.live.error=e.name==="TypeError"
+      ?"Браузер не смог отправить запрос (нет сети или API блокирует запросы из браузера — CORS). Тогда подключение делается через небольшой сервер-посредник."
+      :e.message;
+    stat.textContent="";
+    $("#setStatus").className="status err";$("#setStatus").textContent="Ошибка: "+S.live.error;
+  }
+  S.live.loading=false;render();
+}
+
+/* ---------- Карточка ---------- */
+function lawTag(t){return t.law==="44"?'<span class="tag l44">44-ФЗ</span>':t.law==="223"?'<span class="tag l223">223-ФЗ</span>':'<span class="tag com">Коммерческая</span>';}
+function card(t){
+  const fav=S.fav.has(t.num);
+  const eisLink=t.eis?t.eis:platUrl(t.plat,t.num);
+  return '<div class="tcard" data-num="'+esc(t.num)+'">'+
+   '<div class="tcard-top"><div style="flex:1;min-width:220px">'+
+    '<div class="tnum">№ '+esc(t.num)+(t.live?' · живые данные':'')+'</div>'+
+    '<div class="ttitle">'+esc(t.title)+'</div>'+
+    '<div class="tmeta"><span>'+lawTag(t)+(t.small?' <span class="tag small">Малая закупка</span>':'')+'</span>'+
+    '<span><b>Заказчик:</b> '+esc(t.cust)+'</span>'+
+    '<span><b>Регион:</b> '+esc(t.region||"\u2014")+'</span>'+
+    '<span><b>Способ:</b> '+esc(t.type||"\u2014")+'</span>'+
+    '<span><b>Приём заявок до:</b> '+fd(t.dead)+'</span>'+
+    '<span><b>Площадка:</b> '+esc(t.plat||"\u2014")+'</span></div>'+
+   '</div><div class="tprice"><div class="v">'+fmt(t.price)+'</div><div class="c">начальная цена</div></div></div>'+
+   '<div class="tcard-actions">'+
+    '<button class="abtn primary" data-act="docs">Документы и условия</button>'+
+    '<button class="abtn" data-act="popup">Документы в отдельном окне \u29C9</button>'+
+    '<a class="abtn" href="'+esc(eisLink)+'" target="_blank" rel="noopener">Перейти на площадку \u2197</a>'+
+    (t.eis?'<a class="abtn" href="'+esc(t.eis)+'" target="_blank" rel="noopener">Извещение в ЕИС \u2197</a>':'')+
+    '<button class="abtn '+(fav?"favon":"")+'" data-act="fav">'+(fav?"★ В избранном":"☆ В избранное")+'</button>'+
+   '</div><div class="tdet" style="display:none">'+
+    '<table><tr><td>Номер</td><td>'+esc(t.num)+'</td></tr>'+
+    (t.inn?'<tr><td>ИНН заказчика</td><td>'+esc(t.inn)+'</td></tr>':'')+
+    (t.okpd?'<tr><td>ОКПД2</td><td>'+esc(t.okpd)+'</td></tr>':'')+
+    (t.ens?'<tr><td>Обеспечение</td><td>'+esc(t.ens)+'</td></tr>':'')+
+    '<tr><td>Площадка</td><td><a href="'+esc(platUrl(t.plat,t.num))+'" target="_blank" rel="noopener">'+esc(t.plat||"ЕИС")+' — поиск по номеру \u2197</a></td></tr></table>'+
+   '</div></div>';
+}
+function render(){
+  $("#modeBadge").className="mode-badge "+(S.mode==="live"?"live":"demo");
+  $("#modeBadge").textContent=S.mode==="live"?"ЖИВЫЕ ДАННЫЕ":"ДЕМО-ДАННЫЕ";
+  $("#demoNote").style.display=S.mode==="live"?"none":"block";
+  $("#favCnt").textContent=S.fav.size;
+  let arr=S.mode==="live"?liveFiltered():filtered();
+  const total=arr.length;
+  $("#cnt").textContent=(S.live.loading?"Загрузка… ":"")+"Найдено закупок: "+total+(S.mode==="live"&&S.live.total>total?" (страница, всего по фильтру: "+S.live.total+")":"");
+  const pgs=Math.max(1,Math.ceil(total/S.perPage));
+  if(S.page>pgs)S.page=pgs;
+  const pageItems=arr.slice((S.page-1)*S.perPage,S.page*S.perPage);
+  $("#tlist").innerHTML=pageItems.length?pageItems.map(card).join(""):
+    '<div class="tcard" style="cursor:default;text-align:center;color:var(--mut)">'+(S.live.error?"Ошибка загрузки: "+esc(S.live.error):"Ничего не найдено по текущим фильтрам")+'</div>';
+  let pg="";
+  const add=(l,p,d)=>pg+='<button '+(d?"disabled":"")+' data-p="'+p+'" class="'+(p===S.page?"on":"")+'">'+l+"</button>";
+  add("\u2039",S.page-1,S.page<=1);
+  const span=[];
+  for(let i=1;i<=pgs;i++){if(i===1||i===pgs||Math.abs(i-S.page)<=1)span.push(i);else if(span[span.length-1]!=="…")span.push("…");}
+  span.forEach(x=>{if(x==="…")pg+='<span style="padding:0 4px;color:var(--mut)">…</span>';else add(x,x,false);});
+  add("\u203A",S.page+1,S.page>=pgs);
+  $("#pager").innerHTML=pg;
+  $("#pinfo").textContent=total?("Показано "+((S.page-1)*S.perPage+1)+"–"+Math.min(S.page*S.perPage,total)+" из "+total):"";
+  $$("#tlist .tcard").forEach(c=>{
+    c.addEventListener("click",e=>{
+      if(e.target.closest("button")||e.target.closest("a"))return;
+      const d=c.querySelector(".tdet");if(d)d.style.display=d.style.display==="none"?"block":"none";
+    });
+  });
+}
+function onClickList(e){
+  const b=e.target.closest("[data-act]");if(!b)return;
+  e.stopPropagation();
+  const num=e.target.closest(".tcard").dataset.num;
+  const t=(S.mode==="live"?S.live.items:DEMO).find(x=>x.num===num);
+  if(!t)return;
+  const act=b.dataset.act;
+  if(act==="fav"){S.fav.has(num)?S.fav.delete(num):S.fav.add(num);localStorage.setItem("tg_fav",JSON.stringify([...S.fav]));render();return;}
+  if(act==="docs")openDoc(t);
+  if(act==="popup")openPopup(t);
+}
+
+/* ---------- Генерация документации ---------- */
+function specs(t){
+  const s=(t.title||"").toLowerCase();
+  if(s.includes("мфу")||s.includes("картридж")||s.includes("бумаг")||s.includes("полиграф"))
+    return {pos:[["Многофункциональное устройство (печать/копия/скан)","шт",6],["Стойка напольная для МФУ","шт",6],["Картридж совместимый, ресурс 10 000 стр.","шт",24],["Бумага А4 80 г/м²","упак",200]],req:["Устройства новые, с гарантией производителя не менее 24 месяцев.","Российский реестр Минпромторга — обязательно.","Доставка и первичная настройка включены в цену."]};
+  if(s.includes("видео"))
+    return {pos:[["Камера IP купольная, 4 Мп, ИК до 30 м","шт",18],["Видеорегистратор NVR, 32 канала, RAID","шт",2],["Жёсткий диск HDD 8 ТБ (архив 30 суток)","шт",4],["Монтаж и пусконаладка системы","компл",1]],req:["Класс защиты камер — не ниже IP66.","Архив записи — не менее 30 суток.","Обучение персонала заказчика включено."]};
+  if(s.includes("ремонт")||s.includes("зал"))
+    return {pos:[["Демонтаж старого покрытия","м²",420],["Устройство полимерного пола","м²",420],["Замена оконных блоков ПВХ","м²",96],["Монтаж баскетбольных конструкций","компл",2]],req:["Материалы — с сертификатами соответствия.","Срок выполнения — 60 календарных дней.","Гарантия на работы — 24 месяца."]};
+  if(s.includes("серв")||s.includes("техник")||s.includes("обслужив"))
+    return {pos:[["Техническое обслуживание печатной техники (месяц)","мес",12],["Замена изношенных узлов (термоузел)","шт",4],["Выезд специалиста по заявке","выезд",24]],req:["Время реакции на заявку — не более 8 рабочих часов.","Показатель SLA доступности техники — 97%.","Отчётность по каждому выезду."]};
+  if(s.includes("канц"))
+    return {pos:[["Бумага офисная А4 80 г/м²","упак",120],["Папки-регистраторы","шт",150],["Стержни шариковые","шт",600],["Стирательные наборы","компл",80]],req:["Поставка партиями по графику заказчика.","Срок годности — не менее 24 месяцев.","Доставка по всем адресам заказчика."]};
+  return {pos:[["Поставка товара согласно спецификации заказчика","ед",1]],req:["Соответствие техническому регламенту Таможенного союза.","Срок поставки — 30 дней с даты контракта."]};
+}
+function lawName(t){return t.law==="44"?"44-ФЗ":t.law==="223"?"223-ФЗ":"коммерческая закупка";}
+function contractWord(t){return t.law==="com"?"договора":"контракта";}
+function docsOf(t){
+  const sp=specs(t),cword=contractWord(t),liveNote=t.live?
+    '<div class="doc-note">Карточка получена из живого источника (API ТендерФид). Полные официальные документы (извещение, ТЗ, проект '+cword+') доступны по ссылке на извещение — кнопка «На площадке ↗» выше.</div>':
+    '<div class="doc-note">Документы сгенерированы из демо-данных этой страницы и являются примером структуры.</div>';
+  const head='<h2>'+esc(t.title)+'</h2><div class="subt">Закупка № '+esc(t.num)+' · '+esc(lawName(t))+' · заказчик: '+esc(t.cust)+'</div>';
+  const izv=head+liveNote+'<h3>Основные сведения</h3><table>'+
+   '<tr><th>Параметр</th><th>Значение</th></tr>'+
+   '<tr><td>Номер извещения</td><td>'+esc(t.num)+'</td></tr>'+
+   '<tr><td>Закон</td><td>'+esc(lawName(t))+'</td></tr>'+
+   '<tr><td>Заказчик</td><td>'+esc(t.cust)+(t.inn?' (ИНН '+esc(t.inn)+')':'')+'</td></tr>'+
+   '<tr><td>Регион</td><td>'+esc(t.region||"\u2014")+'</td></tr>'+
+   '<tr><td>Способ закупки</td><td>'+esc(t.type||"\u2014")+'</td></tr>'+
+   '<tr><td>Начальная (максимальная) цена</td><td>'+fmt(t.price)+'</td></tr>'+
+   '<tr><td>Срок подачи заявок</td><td>до '+fd(t.dead)+'</td></tr>'+
+   '<tr><td>Электронная площадка</td><td>'+esc(t.plat||"ЕИС")+'</td></tr>'+
+   (t.okpd?'<tr><td>Код ОКПД2</td><td>'+esc(t.okpd)+'</td></tr>':'')+
+   (t.ens?'<tr><td>Обеспечение заявки</td><td>'+esc(t.ens)+'</td></tr>':'')+'</table>'+
+   '<h3>Порядок участия</h3><ul><li>Заявка подаётся в электронной форме на площадке '+esc(t.plat||"ЕИС")+'.</li><li>Регистрация участника в ЕИС — заранее, не в последний день.</li><li>Электронная подпись: квалифицированная, выпускается аккредитованным УЦ.</li></ul>';
+  const specsRows=sp.pos.map(r=>'<tr><td>'+esc(r[0])+'</td><td>'+esc(r[1])+'</td><td>'+r[2]+'</td></tr>').join("");
+  const tz=head+'<h3>Приложение № 1 — Техническое задание</h3>'+
+   '<h3 style="border-top:none;padding-top:0;margin-top:8px">Спецификация позиций</h3>'+
+   '<table><tr><th>Наименование</th><th>Ед. изм.</th><th>Кол-во</th></tr>'+specsRows+'</table>'+
+   '<h3>Требования к качеству</h3><ul>'+sp.req.map(x=>"<li>"+esc(x)+"</li>").join("")+'</ul>'+
+   '<h3>Порядок приёмки</h3><ul><li>Приёмка по товарной накладной (УПД) с проверкой количества и качества.</li><li>Претензии по комплектности — в течение 5 рабочих дней с даты поставки.</li><li>Гарантийные обязательства — в объёме, указанном выше.</li></ul>';
+  const paySteps=t.price>1000000?"аванс 30% и оплата 70% после подписания акта":"оплата 100% после подписания акта";
+  const kontr=head+'<h3>Проект '+cword+(t.law==="com"?"":" (проект)")+'</h3>'+
+   '<h3 style="border-top:none;padding-top:0;margin-top:8px">Предмет и цена</h3><ul><li>Предмет: '+esc(t.title)+'.</li><li>Цена '+cword+': '+fmt(t.price)+'. Порядок оплаты: '+paySteps+'.</li><li>Срок исполнения: согласно календарному плану, не более 90 дней с даты подписания.</li></ul>'+
+   '<h3>Обеспечение исполнения</h3><ul><li>'+(t.ens?"Сумма обеспечения: "+esc(t.ens)+".":"Обеспечение: банковская гарантия или денежный залог согласно документации.")+'</li><li>Способы обеспечения — банковская гарантия из перечня Минфина или перевод денежных средств на счёт заказчика.</li></ul>'+
+   '<h3>Ответственность сторон</h3><ul><li>Пени поставщика: 1/300 ключевой ставки ЦБ РФ за каждый день просрочки от неисполненной суммы.</li><li>Пени заказчика: 1/300 ключевой ставки ЦБ РФ за каждый день просрочки оплаты.</li><li>Споры: претензионный порядок — 10 рабочих дней, затем арбитражный суд по месту нахождения заказчика.</li></ul>';
+  const por=head+'<h3>Приложение № 2 — Порядок подачи заявок и расчётов</h3>'+
+   '<h3 style="border-top:none;padding-top:0;margin-top:8px">Подача заявки</h3><ul>'+
+   (t.law==="44"?'<li>Заявка подаётся через функционал ЭТП; первый экземпляр — в ЕИС автоматически.</li><li>Срок рассмотрения: до 7 рабочих дней (аукцион) или до 4 рабочих дней (котировки).</li><li>Протокол вскрытия публикуется на площадке в день окончания приёма заявок.</li>':
+    t.law==="223"?'<li>Заявки подаются в соответствии с положением о закупке заказчика.</li><li>Итоги подводятся в срок, установленный извещением, и публикуются на площадке.</li><li>Разъяснения документации — по запросу через ЭТП за 3 рабочих дня до конца приёма.</li>':
+    '<li>Заявка направляется на адрес заказчика в свободной форме с описанием товара и ценой.</li><li>Ответ заказчика — в течение 3 рабочих дней.</li>')+'</ul>'+
+   '<h3>Расчёты и закрывающие документы</h3><ul><li>Форма расчётов: безналичная, по реквизитам '+cword+'.</li><li>Закрывающие документы: УПД или акт + счёт-фактура.</li><li>Срок оплаты — 10 рабочих дней с даты подписания акта (если извещением не установлено иное).</li></ul>';
+  return [
+   {name:"Извещение о закупке",html:izv},
+   {name:"Приложение № 1 — Техзадание",html:tz},
+   {name:"Проект "+cword,html:kontr},
+   {name:"Приложение № 2 — Заявки и расчёты",html:por}
+  ];
+}
+/* ---------- Модальное окно документов ---------- */
+let curDoc=0,curT=null;
+function docRender(){
+  const docs=docsOf(curT);
+  $("#docNav").innerHTML=docs.map((d,i)=>'<button class="'+(i===curDoc?"on":"")+'" data-i="'+i+'">'+esc(d.name)+'</button>').join("");
+  $("#docView").innerHTML=docs[curDoc].html;
+  $("#docTtl").textContent=curT.title;
+  const link=curT.eis?curT.eis:platUrl(curT.plat,curT.num);
+  $("#docLink").href=link;$("#docLink").textContent=(curT.eis?"Извещение в ЕИС ↗":"На площадке ↗");
+  $$("#docNav button").forEach(b=>b.addEventListener("click",()=>{curDoc=+b.dataset.i;docRender();clearHl();}));
+}
+function clearHl(){$$("#docView mark").forEach(m=>{const p=m.parentNode;p.replaceChild(document.createTextNode(m.textContent),m);p.normalize();});$("#hlInfo").textContent="";}
+function hl(q){
+  clearHl();
+  if(!q)return;
+  const view=$("#docView"),walker=document.createTreeWalker(view,NodeFilter.SHOW_TEXT);
+  const nodes=[];while(walker.nextNode()){if(walker.currentNode.textContent.toLowerCase().includes(q.toLowerCase()))nodes.push(walker.currentNode);}
+  const marks=[];
+  nodes.forEach(n=>{
+    const frag=document.createDocumentFragment();let rest=n.textContent,pos=0,lower=rest.toLowerCase();
+    while(true){const i=lower.indexOf(q.toLowerCase(),pos);if(i<0)break;
+      frag.append(rest.slice(pos,i));
+      const mk=document.createElement("mark");mk.textContent=rest.slice(i,i+q.length);marks.push(mk);frag.append(mk);pos=i+q.length;}
+    frag.append(rest.slice(pos));n.parentNode.replaceChild(frag,n);
+  });
+  let cur=0;
+  const show=()=>{marks.forEach((m,i)=>m.classList.toggle("cur",i===cur));const m=marks[cur];if(m)m.scrollIntoView({block:"center",behavior:"smooth"});$("#hlInfo").textContent=marks.length?("Найдено: "+(cur+1)+" из "+marks.length):"Найдено: 0";};
+  if(marks.length)show();else $("#hlInfo").textContent="Найдено: 0";
+  return {next:()=>{if(marks.length){cur=(cur+1)%marks.length;show();}},prev:()=>{if(marks.length){cur=(cur-1+marks.length)%marks.length;show();}},count:marks.length};
+}
+function openDoc(t){curT=t;curDoc=0;$("#docOv").style.display="flex";docRender();clearHl();$("#srch").value="";$("#hlInfo").textContent="";}
+function closeDoc(){$("#docOv").style.display="none";}
+/* ---------- Отдельное окно ---------- */
+function openPopup(t){
+  const docs=docsOf(t);
+  const link=t.eis?t.eis:platUrl(t.plat,t.num);
+  const w=window.open("","_blank");
+  if(!w){alert("Браузер заблокировал всплывающее окно. Разрешите всплывающие окна для этой страницы.");return;}
+  const sKey="ps"+Date.now();
+  window[sKey]={docs:docs,cur:0,marks:[],curM:0};
+  const winHtml='<!DOCTYPE html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>'+esc(t.title)+' — документация</title>'+
+   '<style>'+document.querySelector("style").textContent+'</style></head><body>'+
+   '<div style="max-width:1000px;margin:0 auto;padding:18px">'+
+   '<div class="doc-head"><span class="ttl">'+esc(t.title)+'</span>'+
+   '<a class="abtn primary" href="'+esc(link)+'" target="_blank" rel="noopener">На площадке ↗</a>'+
+   '<button class="abtn" onclick="window.print()">Печать</button>'+
+   '<button class="abtn" onclick="window.close()">✕ Закрыть окно</button></div>'+
+   '<div class="doc-body" style="display:block"><div class="doc-nav" id="pn" style="width:auto;border:none;display:flex;gap:6px;flex-wrap:wrap;padding:10px 0"></div>'+
+   '<div class="srchrow"><input id="pq" type="search" placeholder="Поиск по документу…"><button id="pp">\u2191</button><button id="pn2">\u2193</button><span class="n" id="ph"></span></div>'+
+   '<div class="doc-view" id="pv" style="border:1px solid #dfe6ec;border-radius:10px"></div></div></div>'+
+   '<script>var D=window.opener?null:null;var d_'+sKey+'={};try{d_'+sKey+'=JSON.parse(document.getElementById("docsData").textContent);}catch(e){}<\/script>'+
+   '<script type="application/json" id="docsData">[]<\/script>'+
+   '</body></html>';
+  w.document.open();w.document.write(winHtml);w.document.close();
+  w.DOC_LIST=docs;
+  w.document.getElementById("pn").innerHTML=docs.map((d,i)=>'<button class="'+(i===0?"on":"")+'" data-i="'+i+'" onclick="pick('+i+')">'+esc(d.name)+'</button>').join("");
+  w.pick=function(i){w.__cur=i;w.document.getElementById("pn").querySelectorAll("button").forEach((b,j)=>b.className=j===i?"on":"");
+    w.document.getElementById("pv").innerHTML=docs[i].html;w.__clear();};
+  w.__clear=function(){w.document.querySelectorAll("#pv mark").forEach(m=>{const p=m.parentNode;p.replaceChild(document.createTextNode(m.textContent),p?m:m);});};
+  w.document.getElementById("pq").addEventListener("input",function(){w.__search(this.value);});
+  w.__search=function(q){w.document.querySelectorAll("#pv mark").forEach(m=>{const p=m.parentNode;p.replaceChild(document.createTextNode(m.textContent),p);p.normalize();});
+    w.__marks=[];if(!q)return;
+    const lower=q.toLowerCase();
+    const walker=w.document.createTreeWalker(w.document.getElementById("pv"),NodeFilter.SHOW_TEXT);
+    const nd=[];while(walker.nextNode())if(walker.currentNode.textContent.toLowerCase().includes(lower))nd.push(walker.currentNode);
+    nd.forEach(n=>{const frag=w.document.createDocumentFragment();let rest=n.textContent,pos=0;
+      while(true){const i=rest.toLowerCase().indexOf(lower,pos);if(i<0)break;frag.append(rest.slice(pos,i));
+        const mk=w.document.createElement("mark");mk.textContent=rest.slice(i,i+q.length);w.__marks.push(mk);frag.append(mk);pos=i+q.length;}
+      frag.append(rest.slice(pos));n.parentNode.replaceChild(frag,n);});
+    w.__cur=0;w.__show();};
+  w.__show=function(){const ms=w.__marks||[];ms.forEach((m,i)=>m.classList.toggle("cur",i===w.__cur));
+    const m=ms[w.__cur];if(m)m.scrollIntoView({block:"center"});
+    w.document.getElementById("ph").textContent=ms.length?("Найдено: "+(w.__cur+1)+" из "+ms.length):"Найдено: 0";};
+  w.document.getElementById("pp").addEventListener("click",()=>{if(w.__marks&&w.__marks.length){w.__cur=(w.__cur-1+w.__marks.length)%w.__marks.length;w.__show();}});
+  w.document.getElementById("pn2").addEventListener("click",()=>{if(w.__marks&&w.__marks.length){w.__cur=(w.__cur+1)%w.__marks.length;w.__show();}});
+  w.pick(0);
+  w.addEventListener("keydown",e=>{if(e.key==="Escape")w.close();});
+}
+/* ---------- Настройки ---------- */
+function openSet(){
+  $("#setOv").style.display="flex";
+  $("#setKey").value=S.key;
+  $$('input[name=src]').forEach(r=>r.checked=r.value===S.mode);
+  $("#setStatus").className="status";$("#setStatus").textContent="";
+}
+$("#gearBtn").addEventListener("click",openSet);
+$("#setClose").addEventListener("click",()=>$("#setOv").style.display="none");
+$("#setOv").addEventListener("click",e=>{if(e.target.id==="setOv")$("#setOv").style.display="none";});
+$("#setApply").addEventListener("click",()=>{
+  const mode=$$('input[name=src]').find(r=>r.checked).value;
+  const key=$("#setKey").value.trim();
+  S.mode=mode;S.key=key;S.page=1;
+  localStorage.setItem("tg_mode",mode);localStorage.setItem("tg_key",key);
+  $("#apiKey").value=key;$("#setOv").style.display="none";
+  $("#setStatus").className="status info";$("#setStatus").textContent="Применяем режим: "+(mode==="live"?"живые данные":"демо");
+  if(mode==="live")apiSearch();else{render();}
+});
+$("#apiSave").addEventListener("click",()=>{
+  const k=$("#apiKey").value.trim();
+  if(!k){$("#apiStat").textContent="Вставьте ключ";return;}
+  S.key=k;S.mode="live";localStorage.setItem("tg_key",k);localStorage.setItem("tg_mode","live");
+  apiSearch();
+});
+/* ---------- События ---------- */
+$("#goBtn").addEventListener("click",()=>{S.q=$("#q").value;S.page=1;S.mode==="live"?apiSearch():render();});
+$("#q").addEventListener("keydown",e=>{if(e.key==="Enter"){S.q=$("#q").value;S.page=1;S.mode==="live"?apiSearch():render();}});
+$("#resetBtn").addEventListener("click",()=>{S.q="";$("#q").value="";S.law=S.type=S.region=S.plat="";S.pmin=S.pmax="";S.small=false;S.sort="date";S.favOnly=false;
+  $("#fLaw").value="";$("#fType").value="";$("#fRegion").value="";$("#fPlat").value="";$("#pmin").value="";$("#pmax").value="";$("#fSmall").checked=false;
+  S.page=1;S.mode==="live"?apiSearch():render();});
+["#fLaw","#fType","#fRegion","#fPlat","#pmin","#pmax","#fSmall"].forEach(sel=>{
+  $(sel).addEventListener("change",()=>{
+    S.law=$("#fLaw").value;S.type=$("#fType").value;S.region=$("#fRegion").value;S.plat=$("#fPlat").value;
+    S.pmin=$("#pmin").value;S.pmax=$("#pmax").value;S.small=$("#fSmall").checked;
+    S.page=1;S.mode==="live"?apiSearch():render();});
+});
+$$(".perpage button").forEach(b=>b.addEventListener("click",()=>{
+  S.perPage=+b.dataset.pp;S.page=1;
+  $$(".perpage button").forEach(x=>x.classList.toggle("on",x===b));
+  S.mode==="live"?apiSearch():render();
+}));
+$("#pager").addEventListener("click",e=>{const b=e.target.closest("button[data-p]");if(!b||b.disabled)return;S.page=+b.dataset.p;S.mode==="live"?apiSearch():render();window.scrollTo({top:0,behavior:"smooth"});});
+$("#tlist").addEventListener("click",onClickList);
+$("#favBtn").addEventListener("click",()=>{S.favOnly=!S.favOnly;S.page=1;S.favBtnOn=S.favOnly;render();
+  $("#favLbl").textContent=S.favOnly?"Показать все закупки":"Избранное";});
+$("#docClose").addEventListener("click",closeDoc);
+$("#docBack").addEventListener("click",closeDoc);
+$("#docOv").addEventListener("click",e=>{if(e.target.id==="docOv")closeDoc();});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"){closeDoc();$("#setOv").style.display="none";}});
+let hlObj=null;
+document.addEventListener("input",e=>{if(e.target.id==="srch"){hlObj=hl(e.target.value);} });
+document.addEventListener("click",e=>{if(e.target.id==="hlNext"&&hlObj)hlObj.next();if(e.target.id==="hlPrev"&&hlObj)hlObj.prev();});
+$("#docNav").addEventListener("click",()=>{if($("#srch"))$("#srch").value="";clearHl();$("#hlInfo").textContent="";});
+$("#subForm").addEventListener("submit",e=>{
+  e.preventDefault();
+  const v=$("#subEmail").value.trim(),m=$("#subMsg");
+  if(!/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(v)){m.className="msg err";m.textContent="Проверьте адрес — он выглядит неполным.";return;}
+  m.className="msg ok";m.textContent="Готово: на "+v+" будет приходить сводка новых закупок по вашему профилю (демо-режим).";
+});
+const io=new IntersectionObserver(es=>es.forEach(x=>{if(x.isIntersecting){x.target.classList.add("vis");io.unobserve(x.target);}}),{threshold:.12});
+$$(".reveal").forEach(el=>io.observe(el));
+/* ---------- Старт ---------- */
+fillSelects();fillPlatGrid();
+$("#apiKey").value=S.key;
+if(S.mode==="live"&&S.key)apiSearch();else render();
+</script>
+</body>
+</html>
